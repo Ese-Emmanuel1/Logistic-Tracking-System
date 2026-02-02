@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Express Logistics - Package Tracking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-dark: #003d82;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 0.375rem;
+            --box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #212529;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-links li {
+            margin: 0.25rem 0.75rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links a i {
+            margin-right: 0.3rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 1.5rem 0;
+            flex: 1;
+        }
+
+        /* Tracking Card */
+        .tracking-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header h2 i {
+            margin-right: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .btn i {
+            margin-right: 0.3rem;
+        }
+
+        .btn-light {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-light:hover {
+            background-color: var(--light-gray);
+        }
+
+        .btn-light:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        /* Search Form */
+        .search-form {
+            display: flex;
+            margin-bottom: 1rem;
+            flex-direction: column;
+        }
+
+        @media (min-width: 576px) {
+            .search-form {
+                flex-direction: row;
+            }
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            margin-bottom: 0.5rem;
+        }
+
+        @media (min-width: 576px) {
+            .search-form input {
+                margin-bottom: 0;
+                border-radius: var(--border-radius) 0 0 var(--border-radius);
+            }
+        }
+
+        .search-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(0, 86, 179, 0.25);
+        }
+
+        .search-form button {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 576px) {
+            .search-form button {
+                border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            }
+        }
+
+        .search-form button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .search-form button i {
+            margin-right: 0.5rem;
+        }
+
+        /* Status Overview */
+        .status-overview {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 576px) {
+            .status-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .status-overview {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .status-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .status-card h3 {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .status-card p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .status-card .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 50rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .status-badge.processing {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.in-transit {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .status-badge.delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.alert {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e9ecef;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0.25rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background-color: var(--primary);
+            border: 3px solid white;
+            z-index: 1;
+        }
+
+        .timeline-item.current::before {
+            background-color: var(--success);
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
+        }
+
+        .timeline-item.alert::before {
+            background-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+        }
+
+        .timeline-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .timeline-content h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .timeline-content .timeline-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-content .timeline-date i {
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .timeline-content p {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .timeline-content p strong {
+            font-weight: 600;
+        }
+
+        .timeline-content p i {
+            margin-right: 0.3rem;
+            width: 1rem;
+            text-align: center;
+        }
+
+        /* Package Details */
+        .package-details {
+            margin-top: 1.5rem;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--dark);
+            border-bottom: 1px solid var(--light-gray);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-card h3 i {
+            margin-right: 0.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        @media (min-width: 576px) {
+            .detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .detail-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-item strong {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        /* Loading and Error States */
+        .loading-state {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            border: 0.25rem solid rgba(0, 86, 179, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 1rem;
+            background-color: #f8d7da;
+            color: #721c24;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .error-state i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-state p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        /* Real-time Notification */
+        .real-time-notification {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            left: 1rem;
+            background-color: var(--success);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            transform: translateY(150%);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 576px) {
+            .real-time-notification {
+                left: auto;
+                max-width: none;
+                margin: 0;
+            }
+        }
+
+        .real-time-notification.show {
+            transform: translateY(0);
+        }
+
+        .real-time-notification i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .real-time-notification span {
+            font-size: 0.9rem;
+        }
+
+        .real-time-notification span strong {
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 1.5rem 0;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 576px) {
+            .footer-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .footer-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .footer-section {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: white;
+        }
+
+        .footer-section p {
+            font-size: 0.9rem;
+            color: #adb5bd;
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section ul li a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-section ul li a:hover {
+            color: white;
+        }
+
+        .footer-section ul li i {
+            margin-right: 0.5rem;
+            width: 1rem;
+            text-align: center;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #adb5bd;
+            font-size: 0.8rem;
+        }
+
+        /* Additional Mobile Optimizations */
+        @media (max-width: 575px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo {
+                justify-content: center;
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                margin-top: 0.5rem;
+                width: 100%;
+                justify-content: flex-end;
+
+        /* Image Gallery Styles */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-gallery img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .image-gallery img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        /* Modal for enlarged images */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            overflow: auto;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 2rem;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }            }
+
+            .detail-card h3 {
+                font-size: 1rem;
+            }
+
+            .detail-item span {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            header, footer, .header-actions {
+                display: none;
+            }
+
+            .main-content {
+                padding: 0;
+            }
+
+            .tracking-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .search-form {
+                display: none;
+            }
+
+            .result-container {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-shipping-fast"></i>
+                <span>Global Express Logistics</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#"><i class="fas fa-truck"></i> Services</a></li>
+                <li><a href="#"><i class="fas fa-phone"></i> Contact</a></li>
+                <li><a href="#"><i class="fas fa-user"></i> Login</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="tracking-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-box-open"></i> Package Tracking</h2>
+                    <div class="header-actions">
+                        <button id="printBtn" class="btn btn-light" disabled><i class="fas fa-print"></i> Print</button>
+                        <button id="shareBtn" class="btn btn-light" disabled><i class="fas fa-share-alt"></i> Share</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="search-form">
+                        <input type="text" id="trackingId" placeholder="Enter your tracking number (e.g., GEL3578054749)" aria-label="Tracking number">
+                        <button id="searchButton"><i class="fas fa-search"></i> Track</button>
+                    </div>
+
+                    <div id="loading" class="loading-state" style="display: none;">
+                        <div class="loading-spinner"></div>
+                        <p>Searching for your package...</p>
+                    </div>
+
+                    <div id="error" class="error-state" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p id="errorMessage"></p>
+                    </div>
+
+                    <div id="resultContainer" class="result-container" style="display: none;">
+                        <div class="status-overview" id="overview">
+                            <!-- Overview cards will be inserted here -->
+                        </div>
+
+                        <div class="timeline-header">
+                            <h3><i class="fas fa-history"></i> Shipment History</h3>
+                            <p class="text-muted">Detailed tracking information for your package</p>
+                        </div>
+
+                        <div class="timeline" id="statusTimeline">
+                            <!-- Timeline items will be inserted here -->
+                        </div>
+
+                        <div class="package-details">
+                            <div class="detail-card">
+                                <h3><i class="fas fa-info-circle"></i> Sender & Recipient Information</h3>
+                                <div class="detail-grid" id="senderRecipientInfo">
+                                    <!-- Sender/Recipient details will be inserted here -->
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <h3><i class="fas fa-box"></i> Package Information</h3>
+                                <div class="detail-grid" id="packageInfo">
+                                    <!-- Package details will be inserted here -->
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <h3><i class="fas fa-dollar-sign"></i> Shipping Cost</h3>
+                                <div class="detail-grid" id="shippingCostInfo">
+                                    <!-- Shipping cost details will be inserted here -->
+                                </div>
+                            </div>
+
+                                                        <!-- Add this new detail-card for images -->
+                            <div class="detail-card">
+                                <h3><i class="fas fa-camera"></i> Package Photos</h3>
+                                <div class="image-gallery" id="packageImages">
+                                    <!-- Package images will be inserted here -->
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                                <div class="detail-grid" id="notificationInfo">
+                                    <!-- Notification details will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-section">
+                    <h3>Global Express Logistics</h3>
+                    <p>Worldwide shipping and logistics solutions for businesses and individuals.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-box"></i> Track a Shipment</a></li>
+                        <li><a href="#"><i class="fas fa-dollar-sign"></i> Shipping Rates</a></li>
+                        <li><a href="#"><i class="fas fa-map-marker-alt"></i> Locations</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Support Center</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-rocket"></i> Express Shipping</a></li>
+                        <li><a href="#"><i class="fas fa-ship"></i> Freight Services</a></li>
+                        <li><a href="#"><i class="fas fa-warehouse"></i> Warehousing</a></li>
+                        <li><a href="#"><i class="fas fa-passport"></i> Customs Clearance</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +1 (800) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> support@globalexpress.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Shipping Lane, New York, NY</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; <span id="currentYear"></span> Global Express Logistics. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div id="realTimeNotification" class="real-time-notification">
+        <i class="fas fa-bell"></i>
+        <span><strong>Status Update!</strong> Your package status has changed.</span>
+    </div>
+
+    <!-- Include Firebase library -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQ41O50RduLCo-9ePdMfyY74dUvgK0uGQ",
+            authDomain: "tracking-5d7ef.firebaseapp.com",
+            databaseURL: "https://tracking-5d7ef-default-rtdb.firebaseio.com",
+            projectId: "tracking-5d7ef",
+            storageBucket: "tracking-5d7ef.appspot.com",
+            messagingSenderId: "714959773251",
+            appId: "1:714959773251:web:725cbd49b6455b12a2fef6",
+            measurementId: "G-L9NNW5DHV6"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM elements
+        const trackingIdInput = document.getElementById('trackingId');
+        const searchButton = document.getElementById('searchButton');
+        const loadingDiv = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultContainer = document.getElementById('resultContainer');
+        const overviewDiv = document.getElementById('overview');
+        const statusTimeline = document.getElementById('statusTimeline');
+        const senderRecipientInfo = document.getElementById('senderRecipientInfo');
+        const packageInfo = document.getElementById('packageInfo');
+        const shippingCostInfo = document.getElementById('shippingCostInfo');
+        const notificationInfo = document.getElementById('notificationInfo');
+        const realTimeNotification = document.getElementById('realTimeNotification');
+        const printBtn = document.getElementById('printBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const currentYear = document.getElementById('currentYear');
+
+        // Set current year in footer
+        currentYear.textContent = new Date().getFullYear();
+
+        // Global variables
+        let currentTrackingId = '';
+        let currentStatusEvents = [];
+        let statusUpdateListener = null;
+
+        // Search functionality
+        searchButton.addEventListener('click', trackPackage);
+        trackingIdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') trackPackage();
+        });
+
+        printBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        shareBtn.addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Package Tracking - Global Express Logistics',
+                    text: `Track your package with tracking ID: ${currentTrackingId}`,
+                    url: window.location.href
+                }).catch(err => {
+                    console.log('Error sharing:', err);
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                const shareUrl = `${window.location.origin}${window.location.pathname}?trackingId=${encodeURIComponent(currentTrackingId)}`;
+                alert(`Share this link: ${shareUrl}`);
+            }
+        });
+
+        function trackPackage() {
+            const trackingId = trackingIdInput.value.trim().toUpperCase();
+            
+            if (!trackingId) {
+                showError("Please enter a tracking ID");
+                return;
+            }
+            
+            // Remove previous listener if exists
+            if (statusUpdateListener) {
+                database.ref(`tracking/${currentTrackingId}`).off('value', statusUpdateListener);
+                statusUpdateListener = null;
+            }
+            
+            // Set current tracking ID
+            currentTrackingId = trackingId;
+            
+            // Show loading state
+            loadingDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            resultContainer.style.display = 'none';
+            
+            // Search in Firebase
+            database.ref(`tracking/${trackingId}`).once('value')
+                .then((snapshot) => {
+                    loadingDiv.style.display = 'none';
+                    
+                    const data = snapshot.val();
+                    console.log("Firebase Data:", data);
+                    
+                    if (data) {
+                        displayTrackingInfo(trackingId, data);
+                        setupRealTimeUpdates(trackingId);
+                        updateUrlWithTrackingId(trackingId);
+                    } else {
+                        showError("No package found with this tracking ID. Please verify the number.");
+                    }
+                })
+                .catch((error) => {
+                    loadingDiv.style.display = 'none';
+                    showError("Error accessing package data: " + error.message);
+                    console.error("Firebase error:", error);
+                });
+        }
+
+        function displayTrackingInfo(trackingId, data) {
+            // Store current status events for comparison
+            currentStatusEvents = data.statusEvents || [];
+            
+            // Get current status (from currentStatus field or latest event)
+            const currentStatus = data.currentStatus || 
+                                (data.statusEvents && data.statusEvents.length > 0 ? 
+                                 data.statusEvents[0].status : 'shipment_created');
+            
+            // Display overview cards
+            overviewDiv.innerHTML = `
+                <div class="status-card">
+                    <h3>Tracking Number</h3>
+                    <p>${trackingId}</p>
+                </div>
+                <div class="status-card">
+                    <h3>Current Status</h3>
+                    <p>${formatStatusText(currentStatus)}</p>
+                    <span class="status-badge ${getStatusClass(currentStatus)}">${formatStatusText(currentStatus)}</span>
+                </div>
+                <div class="status-card">
+                    <h3>Estimated Delivery</h3>
+                    <p>${data.estimatedDelivery ? formatDateTime(data.estimatedDelivery) : 'Not available'}</p>
+                </div>
+                <div class="status-card">
+                    <h3>Service Type</h3>
+                    <p>${data.shipping?.service ? data.shipping.service.charAt(0).toUpperCase() + data.shipping.service.slice(1) : 'Standard'}</p>
+                </div>
+            `;
+            
+            // Display status timeline
+            statusTimeline.innerHTML = '';
+            if (data.statusEvents && data.statusEvents.length > 0) {
+                // Sort events by date (newest first)
+                const sortedEvents = [...data.statusEvents].sort((a, b) => {
+                    const dateA = a.date ? new Date(a.date) : new Date(0);
+                    const dateB = b.date ? new Date(b.date) : new Date(0);
+                    return dateB - dateA;
+                });
+                
+                sortedEvents.forEach((event, index) => {
+                    const isCurrent = index === 0; // Newest event is first
+                    const isAlert = event.status && (event.status.toLowerCase().includes('delay') || 
+                                                   event.status.toLowerCase().includes('problem') || 
+                                                   event.status.toLowerCase().includes('issue'));
+                    
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = `timeline-item ${isCurrent ? 'current' : ''} ${isAlert ? 'alert' : ''}`;
+                    
+                    eventDiv.innerHTML = `
+                        <div class="timeline-content">
+                            <h4>${formatStatusText(event.status) || 'Status update'}</h4>
+                            <div class="timeline-date">
+                                <i class="far fa-calendar-alt"></i>
+                                ${event.date ? formatDateTime(event.date) : 'Date not available'}
+                            </div>
+                            <p><strong><i class="fas fa-map-marker-alt"></i> Location:</strong> ${event.location || 'Unknown location'}</p>
+                            ${event.details ? `<p><strong><i class="fas fa-info-circle"></i> Details:</strong> ${event.details}</p>` : ''}
+                        </div>
+                    `;
+                    statusTimeline.appendChild(eventDiv);
+                });
+            } else {
+                statusTimeline.innerHTML = '<p class="text-muted">No status updates available for this package.</p>';
+            }
+            
+            // Sender & Recipient Information
+            senderRecipientInfo.innerHTML = `
+                <div class="detail-item">
+                    <strong>Sender Name</strong>
+                    <span>${data.sender?.name || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Sender Phone</strong>
+                    <span>${data.sender?.phone || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Recipient Name</strong>
+                    <span>${data.recipient?.name || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Recipient Phone</strong>
+                    <span>${data.recipient?.phone || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Recipient Address</strong>
+                    <span>${formatAddress(data.recipient?.address) || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Delivery Instructions</strong>
+                    <span>${data.recipient?.instructions || 'No special instructions'}</span>
+                </div>
+            `;
+            
+            // Package Information
+            packageInfo.innerHTML = `
+                <div class="detail-item">
+                    <strong>Package Type</strong>
+                    <span>${data.package?.type ? data.package.type.charAt(0).toUpperCase() + data.package.type.slice(1) : 'Parcel'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Description</strong>
+                    <span>${data.package?.description || 'Not specified'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Weight</strong>
+                    <span>${data.package?.weight || '0'} kg</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Dimensions</strong>
+                    <span>${data.package?.dimensions ? 
+                          `${data.package.dimensions.length || '0'} x ${data.package.dimensions.width || '0'} x ${data.package.dimensions.height || '0'} cm` : 
+                          'Not specified'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Contents</strong>
+                    <span>${data.package?.contents ? 
+                          data.package.contents.map(item => `${item.quantity || '1'} x ${item.description || 'item'}`).join(', ') : 
+                          'Not specified'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Special Handling</strong>
+                    <span>${data.package?.specialHandling ? 
+                          data.package.specialHandling.join(', ') : 
+                          'None required'}</span>
+                </div>
+            `;
+            
+            // Shipping Cost Information
+            shippingCostInfo.innerHTML = `
+                <div class="detail-item">
+                    <strong>Shipping Cost</strong>
+                    <span>${data.shipping?.cost?.amount || '0'} ${data.shipping?.cost?.currency || 'USD'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Carrier</strong>
+                    <span>${data.shipping?.carrier || 'Not specified'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Service Type</strong>
+                    <span>${data.shipping?.service ? 
+                          data.shipping.service.charAt(0).toUpperCase() + data.shipping.service.slice(1) : 
+                          'Standard'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Reference Number</strong>
+                    <span>${data.referenceNumber || 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Shipped Date</strong>
+                    <span>${data.shippedDate ? formatDateTime(data.shippedDate) : 'Not available'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Internal Notes</strong>
+                    <span>${data.additionalInfo?.internalNotes || data.shipping?.notes || 'No notes available'}</span>
+                </div>
+            `;
+            
+            // Notification Preferences
+            notificationInfo.innerHTML = `
+                <div class="detail-item">
+                    <strong>Recipient Notifications</strong>
+                    <span>${data.shipping?.notifications?.notifyRecipient ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Sender Notifications</strong>
+                    <span>${data.shipping?.notifications?.notifySender ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Custom Message</strong>
+                    <span>${data.shipping?.notifications?.customMessage || 'No custom message'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Assigned Driver</strong>
+                    <span>${data.additionalInfo?.assignedDriver || 'Not assigned'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Assigned Vehicle</strong>
+                    <span>${data.additionalInfo?.assignedVehicle || 'Not assigned'}</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Tags</strong>
+                    <span>${data.additionalInfo?.tags || 'No tags'}</span>
+                </div>
+            `;
+                        // Display Package Images
+            const packageImages = document.getElementById('packageImages');
+            packageImages.innerHTML = '';
+                    // Image modal functions
+        function showImageModal(imageUrl) {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.id = 'imageModal';
+            
+            modal.innerHTML = `
+                <span class="close-modal">&times;</span>
+                <img class="modal-content" id="modalImage" src="${imageUrl}">
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close modal when X is clicked
+            modal.querySelector('.close-modal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+            
+            // Close modal when clicking outside imagea
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+            
+            if (data.images && data.images.length > 0) {
+                data.images.forEach((image, index) => {
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'image-container';
+                    
+                    const img = document.createElement('img');
+                    img.src = image.url;
+                    img.alt = image.name || `Package image ${index + 1}`;
+                    img.loading = 'lazy';
+                    
+                    // Add click handler to show larger image
+                    img.addEventListener('click', () => showImageModal(image.url));
+                    
+                    imgContainer.appendChild(img);
+                    packageImages.appendChild(imgContainer);
+                });
+            } else {
+                packageImages.innerHTML = '<p>No images available for this package.</p>';
+            }
+            
+            // Show results
+            resultContainer.style.display = 'block';
+            
+            // Update print and share buttons
+            printBtn.disabled = false;
+            shareBtn.disabled = false;
+        }
+
+        function setupRealTimeUpdates(trackingId) {
+            statusUpdateListener = database.ref(`tracking/${trackingId}`).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    // Check if status events have changed
+                    const newStatusEvents = data.statusEvents || [];
+                    if (JSON.stringify(newStatusEvents) !== JSON.stringify(currentStatusEvents)) {
+                        currentStatusEvents = newStatusEvents;
+                        displayTrackingInfo(trackingId, data);
+                        showRealTimeNotification();
+                    }
+                }
+            });
+        }
+
+        function formatStatusText(status) {
+            if (!status) return 'Unknown';
+            // Convert snake_case to readable text
+            return status.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function getStatusClass(status) {
+            if (!status) return '';
+            const statusLower = status.toLowerCase();
+            
+            if (statusLower.includes('delivered')) return 'delivered';
+            if (statusLower.includes('shipped') || statusLower.includes('transit') || 
+                statusLower.includes('out_for_delivery')) return 'in-transit';
+            if (statusLower.includes('pending') || statusLower.includes('processing') || 
+                statusLower.includes('created')) return 'processing';
+            if (statusLower.includes('failed') || statusLower.includes('returned') || 
+                statusLower.includes('cancelled') || statusLower.includes('delay')) return 'alert';
+            
+            return '';
+        }
+
+        function formatAddress(address) {
+            if (!address) return '';
+            return `${address.street || ''}, ${address.city || ''}, ${address.state || ''}, ${address.postalCode || ''}, ${address.country || ''}`;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorDiv.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            // Disable print and share buttons
+            printBtn.disabled = true;
+            shareBtn.disabled = true;
+        }
+
+        function showRealTimeNotification() {
+            realTimeNotification.classList.add('show');
+            setTimeout(() => {
+                realTimeNotification.classList.remove('show');
+            }, 5000);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return null;
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function formatDateTime(dateTimeString) {
+            if (!dateTimeString) return 'Unknown date';
+            try {
+                const date = new Date(dateTimeString);
+                return date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return 'Invalid date';
+            }
+        }
+
+        function updateUrlWithTrackingId(trackingId) {
+            const url = new URL(window.location);
+            url.searchParams.set('trackingId', trackingId);
+            window.history.pushState({}, '', url);
+        }
+
+        // Clean up listener when page is unloaded
+        window.addEventListener('beforeunload', () => {
+            if (statusUpdateListener) {
+                database.ref(`tracking/${currentTrackingId}`).off('value', statusUpdateListener);
+            }
+        });
+
+        // Check for tracking ID in URL parameters on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const trackingId = params.get('trackingId');
+            if (trackingId) {
+                trackingIdInput.value = trackingId;
+                trackPackage();
+            }
+        });
+    </script>
+</body>
+</html>
